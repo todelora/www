@@ -16,7 +16,7 @@
       ],
       "source": "https://support.microsoft.com/en-us/planner/to-do-to-planner",
       "sourceTitle": "Moving from Microsoft To Do to Microsoft Planner (Microsoft Support)",
-      "lastVerified": "2026-12-05",
+      "lastVerified": "2026-12-31",
       "status": "verified"
     }
   },
@@ -45,7 +45,7 @@
       "limitations": ["Test versions only; no public release yet", "No macOS or iPhone app yet", "No Microsoft To Do import", "Paid plans are planned; nothing can be bought yet"],
       "verification": "Own product: checked against the current product documentation and Dev builds.",
       "sources": ["/pricing/", "/downloads/", "/docs/data-export-and-deletion/", "/articles/to-do-app-without-account/"],
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-31"
     },
     {
       "id": "todoist",
@@ -67,7 +67,7 @@
       "limitations": ["Account required", "Free plan limited to 5 personal projects", "Custom reminders only on paid plans"],
       "verification": "Official pricing and downloads pages reviewed; not tested hands-on.",
       "sources": ["https://www.todoist.com/pricing", "https://www.todoist.com/downloads"],
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-31"
     },
     {
       "id": "ticktick",
@@ -79,7 +79,7 @@
       "account": "Required (sign up to start).",
       "offline": "unknown",
       "sync": "Cross-platform sync with your account.",
-      "collaboration": "Shared lists; member limits differ between free and Premium.",
+      "collaboration": "Shared lists: 2 members on the free plan, 29 on Premium, as listed on the upgrade page.",
       "recurring": "yes",
       "reminders": "yes",
       "importExport": "Not stated on the pages reviewed.",
@@ -89,7 +89,7 @@
       "limitations": ["Account required", "Free plan limited to 9 lists", "Calendar views and more lists need Premium"],
       "verification": "Official upgrade and download pages reviewed; not tested hands-on.",
       "sources": ["https://ticktick.com/upgrade", "https://ticktick.com/download"],
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-31"
     },
     {
       "id": "anydo",
@@ -114,7 +114,7 @@
       "limitations": ["Account required", "Recurring tasks are listed under Premium", "Location and WhatsApp reminders need Premium"],
       "verification": "Official pricing page reviewed (the download page returned an error); not tested hands-on.",
       "sources": ["https://www.any.do/pricing"],
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-31"
     },
     {
       "id": "google-tasks",
@@ -136,7 +136,7 @@
       "limitations": ["Google Account required", "No desktop apps; the Web or the side panel instead", "No shared personal lists stated"],
       "verification": "Official Google help and product pages reviewed; not tested hands-on.",
       "sources": ["https://support.google.com/tasks/answer/7675772", "https://workspace.google.com/intl/en/products/tasks/"],
-      "lastVerified": "2026-12-05"
+      "lastVerified": "2026-12-31"
     },
     {
       "id": "apple-reminders",

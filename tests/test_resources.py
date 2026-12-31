@@ -97,7 +97,8 @@ class Records(unittest.TestCase):
     def test_freshness_warning_flags_old_records(self):
         self.assertEqual(resources.stale(RECORDS, datetime.date(2026, 12, 5)), [])
         flagged = resources.stale(RECORDS, datetime.date(2027, 2, 1))
-        self.assertIn("fact msTodoRetirement last verified 2026-12-05", flagged)
+        self.assertIn("fact msTodoRetirement last verified 2026-12-31", flagged)
+        self.assertIn("tool apple-reminders last verified 2026-12-05", flagged)
 
 
 class Pages(unittest.TestCase):
@@ -255,3 +256,90 @@ class Analytics(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+COMPARE_ROUTES = ("/compare/todoist/", "/compare/ticktick/", "/compare/google-tasks/", "/compare/any-do/")
+
+
+class CompareAndUseCases(unittest.TestCase):
+    """BL-060 (AL1-SPEC-0010 §4.2, §4.4): comparison hub and articles, the use-cases page; review pages stay off prod."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dev_out, cls.dev_cfg, _, _ = built(environment="dev")
+        cls.prod_out, cls.prod_cfg, _, _ = built(environment="prod", legal=COMPLETE_LEGAL)
+
+    def test_review_pages_on_dev_only(self):
+        for path in ("/compare/", "/use-cases/") + COMPARE_ROUTES:
+            self.assertIn(path, self.dev_cfg["routes"])
+            self.assertNotIn(path, self.prod_cfg["routes"])
+            self.assertIn('content="noindex, nofollow"', page_html(self.dev_out, path))
+        for path in ("/articles/", "/templates/"):
+            html = page_html(self.prod_out, path)
+            self.assertNotIn('href="/compare/"', html)
+            self.assertNotIn('href="/use-cases/"', html)
+        self.assertIn('href="/compare/"', page_html(self.dev_out, "/articles/"))
+        self.assertIn('href="/use-cases/"', page_html(self.dev_out, "/templates/"))
+        self.assertNotIn("/compare/", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_hub_lists_every_comparison_and_the_method(self):
+        html = page_html(self.dev_out, "/compare/")
+        for path in COMPARE_ROUTES:
+            self.assertIn(f'href="{path}"', html)
+        text = text_of(html)
+        for phrase in ("Todelora is our own app", "official pricing, download and help pages", "not verified",
+                       "No ratings, rankings or reviews", "/microsoft-to-do-alternatives/"):
+            self.assertIn(phrase, text if not phrase.startswith("/") else html)
+
+    def test_articles_are_honest_dated_and_sourced(self):
+        for path in COMPARE_ROUTES:
+            html = page_html(self.dev_out, path)
+            text = text_of(html)
+            page = parse(html)
+            self.assertEqual(page.h1, 1, path)
+            self.assertLessEqual(len(page.title), 70, path)
+            tool = RECORDS["tools"][{"/compare/any-do/": "anydo"}.get(path, path.split("/")[2])]
+            self.assertIn("Todelora is our own app", text, path)
+            self.assertIn("not affiliated with or endorsed by", text, path)
+            self.assertIn("Todelora's limitations", text, path)
+            self.assertIn("Test versions only", text, path)
+            self.assertIn(f'id="tool-{tool["id"]}"', html, path)
+            self.assertIn('id="tool-heygenda"', html, path)
+            for source in tool["sources"]:
+                self.assertIn(f'href="{source}"', html, path)
+            self.assertIn("checked 31 December 2026", text, path)
+            for p in tool["paid"]:
+                self.assertIn(p["price"], text, path)
+            self.assertNotRegex(html, r'"@type": ?"(Review|AggregateRating)"')
+            self.assertNotRegex(text, r"(?i)\b(best|cheaper|#1|number one|unlike)\b", path)
+            # Todelora's own prices are the billing catalog's planned prices, said to be planned.
+            self.assertIn("€30 a year", text, path)
+            self.assertIn("not open yet", text, path)
+            crumbs = html[html.index("BreadcrumbList"):]
+            self.assertIn("https://todelora.dev/compare/", crumbs.split("</script>")[0])
+
+    def test_use_cases_page_uses_only_available_features(self):
+        html = page_html(self.dev_out, "/use-cases/")
+        for case in self.dev_cfg["useCases"]:
+            self.assertIn(f'id="uc-{case["id"]}"', html)
+        self.assertIn('href="/templates/weekly-groceries/"', html)
+        self.assertIn("examples we wrote, not customer stories", text_of(html))
+        self.assertNotIn("Shared lists", text_of(html))
+
+    def test_use_case_validation(self):
+        data = json.loads(build.USE_CASE_PAGES.read_text(encoding="utf-8"))
+        cfg = {"features": self.dev_cfg["features"], "useCases": self.dev_cfg["useCases"]}
+        build.load_use_case_pages(cfg)
+        for change in (lambda d: d["cases"][0]["features"].append("shared-lists"),
+                       lambda d: d["cases"][0]["features"].append("mail"),
+                       lambda d: d["cases"][0]["features"].append("natural-language-planner"),
+                       lambda d: d["cases"][0].update(steps=["one", "two"]),
+                       lambda d: d["cases"].pop(),
+                       lambda d: d.update(status="draft")):
+            bad = copy.deepcopy(data)
+            change(bad)
+            path = Path(tempfile.mkdtemp()) / "use-case-pages.json"
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(build.ConfigError):
+                build.load_use_case_pages(cfg, path)
+
