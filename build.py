@@ -1692,6 +1692,8 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     cards = "".join(f"<li>{template_card(config, t, level='h2')}</li>" for t in config["templates"])
     ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Plan for me ideas</a>.'
                   if ideas_built(config) else "")
+    uc_link = (' See how they fit into everyday life: <a href="/use-cases/">use cases</a>.'
+               if config.get("hubs", {}).get("use-cases") else "")
     fallback = ("Add a template to Todelora as a new list that only you can see: you check the tasks and confirm first. "
                 "You can also try some in the demo, or copy the checklist. Nothing is added without your confirmation.")
     body = f"""{page_head("Resources", "Task templates", "Ready-made checklists for everyday plans. Preview them, tick a few tasks, and use them as a starting point.")}
@@ -1704,7 +1706,7 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
         </div>
         <p class="results-count" aria-live="polite" data-template-count></p>
         <ul class="tpl-grid">{cards}</ul>
-        <p class="fine-print">{esc(fallback)}{ideas_link}</p>
+        <p class="fine-print">{esc(fallback)}{ideas_link}{uc_link}</p>
       </div>
     </section>"""
     pages = [("/templates/", shell(config, assets, year, path="/templates/", title="Task templates",
@@ -1855,6 +1857,8 @@ def human_date(d: _dt.date) -> str:
 
 def render_articles(config: dict, assets: dict, year: int, articles: list[dict]) -> list[tuple[str, str]]:
     card = article_card
+    compare_link = ('<li><a href="/compare/">Todelora compared with Todoist, TickTick, Google Tasks and Any.do</a></li>'
+                    if config.get("hubs", {}).get("compare") else "")
     review_note = ('<p class="callout" role="note">Articles marked <strong>In review</strong> are shown in the test version '
                    'only, until they are approved for publication.</p>') if any(a["status"] == "review" for a in articles) else ""
     cats = [c for c in sitegen.ARTICLE_CATEGORIES if any(a["category"] == c for a in articles)]
@@ -1875,7 +1879,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         <ul class="article-grid">{listing_html}</ul>
         <p class="fine-print">{ideas_link}<a href="/articles/feed.xml">RSS feed</a></p>
         <h2 class="resource-index-title" id="compare-apps">Compare to-do apps</h2>
-        <ul class="related-guides">{"".join(f'<li><a href="/{s}/">{esc(label)}</a></li>' for s, label in RESOURCE_NAV)}</ul>
+        <ul class="related-guides">{compare_link}{"".join(f'<li><a href="/{s}/">{esc(label)}</a></li>' for s, label in RESOURCE_NAV)}</ul>
       </div>
     </section>"""
     out = [("/articles/", shell(config, assets, year, path="/articles/", title="Articles",
@@ -2072,10 +2076,11 @@ def resource_heygenda(config: dict, records: dict, page: dict) -> str:
     return resources.profile(t, page) + shot + resource_cta(config, page["id"], "heygenda")
 
 
-def render_resources(config: dict, assets: dict, year: int, records: dict, pages: list[dict]) -> list[tuple[str, str]]:
+def render_resources(config: dict, assets: dict, year: int, records: dict, pages: list[dict],
+                     parent: tuple[str, str] = ("Articles", "/articles/")) -> list[tuple[str, str]]:
     out = []
     for page in pages:
-        path = f"/{page['slug']}/"
+        path = page["path"]
         body_html = resources.render_body(page, records, pages, resource_heygenda(config, records, page),
                                           lambda placement, pid=page["id"]: resource_cta(config, pid, placement))
         updated = (f' · Updated <time datetime="{page["updated"].isoformat()}">{human_date(page["updated"])}</time>'
@@ -2109,8 +2114,194 @@ def render_resources(config: dict, assets: dict, year: int, records: dict, pages
                                 body=body, page="resource", og_type="article", json_ld=ld,
                                 # Titles stay within 70 characters: a long spec title is used without the site suffix.
                                 suffix=len(page["titleTag"]) + len(" | Todelora") <= 70,
-                                trail=[("Home", "/"), ("Articles", "/articles/"), (page["navTitle"], path)])))
+                                trail=[("Home", "/"), parent, (page["navTitle"], path)])))
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Comparison hub and use cases (BL-060, AL1-SPEC-0010 §4.2 and §4.4)
+# ---------------------------------------------------------------------------------------------------------------
+
+COMPARE_DIR = sitegen.CONTENT / "compare"
+USE_CASE_PAGES = ROOT / "config" / "use-case-pages.json"
+# Comparisons we intend to write once their facts are recorded in config/tools.json (AL1-SPEC-0010 §4.4).
+COMPARE_PLANNED = ("Google Keep",)
+
+
+def compare_built(page: dict, environment: str | None) -> bool:
+    """A comparison in review is built on dev and locally, never on prod (owner and legal review first)."""
+    return page["status"] == "published" or environment != "prod"
+
+
+def render_compare(config: dict, assets: dict, year: int, records: dict, pages: list[dict]) -> list[tuple[str, str]]:
+    """The /compare/ hub and one article per comparison. Facts come from config/tools.json, like the discovery pages."""
+    if not pages:
+        return []
+    out = render_resources(config, assets, year, records, pages, parent=("Compare", "/compare/"))
+    by_tool = {p["toolIds"][-1]: p for p in pages}
+    items = []
+    for p in pages:
+        t = records["tools"][p["toolIds"][-1]]
+        checked = human_date(_dt.date.fromisoformat(t["lastVerified"]))
+        review = ' <span class="badge badge--review">In review</span>' if p["status"] == "review" else ""
+        items.append(f"""<li><article class="article-card" data-compare="{esc(p["id"])}">
+  <p class="article-meta">Checked <time datetime="{esc(t["lastVerified"])}">{checked}</time>{review}</p>
+  <h3 class="article-title"><a href="{esc(p["path"])}">{esc(p["navTitle"])}</a></h3>
+  <p class="article-excerpt">{esc(p["description"])}</p>
+</article></li>""")
+    guides = "".join(f'<li><a href="/{s}/">{esc(label)}</a></li>' for s, label in RESOURCE_NAV)
+    review_note = ('<p class="callout" role="note">Comparisons marked <strong>In review</strong> are shown in the test '
+                   'version only, until they are approved for publication.</p>'
+                   if any(p["status"] == "review" for p in pages) else "")
+    planned = ", ".join(COMPARE_PLANNED)
+    body = f"""{page_head("Compare", "Compare Todelora with other to-do apps",
+                      "Side-by-side comparisons for personal and family tasks, written by the makers of Todelora, with every competitor fact taken from official pages and dated.")}
+    <section class="section section--flush" aria-label="Comparisons">
+      <div class="container">
+        {review_note}
+        <ul class="article-grid">{"".join(items)}</ul>
+        <div class="prose content-page">
+          <h2 id="how-we-compare">How we compare</h2>
+          <ul>
+            <li>Todelora is our own app. Every comparison says so at the top and describes both apps with the same fields.</li>
+            <li>Facts about other apps come only from their official pricing, download and help pages. Each page lists
+              its sources and the date we read them. We did not test the other apps hands-on.</li>
+            <li>Where an official page does not say something, we write <em>not verified</em>. That does not mean the
+              feature is missing.</li>
+            <li>We show Todelora's limitations next to its strengths. Todelora is available only as test versions for
+              Windows, Android and the Web, and its paid plans cannot be bought yet.</li>
+            <li>No ratings, rankings or reviews. Prices change and can differ by country: check the official page before
+              you subscribe. We recheck each comparison at least every quarter and when a price or a plan changes.</li>
+            <li>Product names belong to their owners. Naming an app does not mean it is affiliated with or endorses
+              Todelora.</li>
+          </ul>
+          <h2 id="microsoft-to-do">Leaving Microsoft To Do</h2>
+          <p>Microsoft has announced that the To Do apps retire on 30 June 2027, also for personal accounts. Our guide
+            compares alternatives for personal users and records Microsoft's announcement with its source:
+            <a href="/microsoft-to-do-alternatives/">Microsoft To Do alternatives</a>.</p>
+          <h2 id="more-guides">More guides</h2>
+          <ul class="related-guides">{guides}</ul>
+          <p>Planned, not written yet: {esc(planned)}.</p>
+        </div>
+      </div>
+    </section>"""
+    site = config["siteUrl"]
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Compare Todelora with other to-do apps",
+           "url": site + "/compare/",
+           "hasPart": [{"@type": "Article", "headline": p["h1"], "url": site + p["path"]} for p in pages]}]
+    assert len(by_tool) == len(pages), "one comparison per app"
+    out.insert(0, ("/compare/", shell(config, assets, year, path="/compare/", title="Compare to-do apps",
+                                      description="Todelora compared with Todoist, TickTick, Google Tasks and Any.do: platforms, accounts, prices, offline use and sync, from dated official sources.",
+                                      body=body, page="compare", json_ld=ld,
+                                      trail=[("Home", "/"), ("Compare", "/compare/")])))
+    return out
+
+
+def load_use_case_pages(config: dict, path: Path | None = None) -> dict:
+    """Validated /use-cases/ content: one entry per use case, and only features the apps have (config/features.json)."""
+    data = json.loads((path or USE_CASE_PAGES).read_text(encoding="utf-8"))
+    if data.get("schemaVersion") != 1 or data.get("status") not in ("review", "published"):
+        raise ConfigError("use-case-pages.json: schemaVersion 1 and status review or published are required")
+    features = {f["id"]: f for f in config["features"]}
+    cases = {c["id"]: c for c in config["useCases"]}
+    seen = []
+    for entry in data["cases"]:
+        where = f"use-case-pages.json {entry.get('id')}"
+        if entry.get("id") not in cases or entry["id"] in seen:
+            raise ConfigError(f"{where}: must be a use case of config/use-cases.json, once")
+        seen.append(entry["id"])
+        if not entry.get("problem") or not 3 <= len(entry.get("steps", [])) <= 5:
+            raise ConfigError(f"{where}: a problem and 3 to 5 steps are required")
+        for fid in entry.get("features") or ["?"]:
+            f = features.get(fid)
+            if f is None or f["group"] != "todo" or not any(
+                    f["platforms"].get(p) in ("available", "partial") for p in ("windows", "android", "web")):
+                raise ConfigError(f"{where}: {fid!r} is not a to-do feature available on Windows, Android or the Web")
+            if fid == "shared-lists":
+                raise ConfigError(f"{where}: use cases built on shared lists wait until shared lists are released")
+        sitegen.check_topics(where, " ".join([entry["problem"], *entry["steps"]]))
+    if sorted(seen) != sorted(cases):
+        raise ConfigError("use-case-pages.json: every use case in config/use-cases.json needs an entry")
+    return data
+
+
+PLATFORM_NAMES = {"windows": "Windows", "android": "Android", "web": "the Web"}
+
+
+def feature_where(f: dict) -> str:
+    """Where a feature works today, from config/features.json (partial is said, with the manifest's note)."""
+    full = [PLATFORM_NAMES[p] for p in PLATFORM_NAMES if f["platforms"].get(p) == "available"]
+    part = [PLATFORM_NAMES[p] for p in PLATFORM_NAMES if f["platforms"].get(p) == "partial"]
+    text = listing(full) if full else ""
+    if part:
+        text += ("; " if text else "") + "limited on " + listing(part)
+    return text
+
+
+def render_use_cases(config: dict, assets: dict, year: int, data: dict, articles: list[dict]) -> str:
+    features = {f["id"]: f for f in config["features"]}
+    templates = {t["demoScenario"]: t for t in config["templates"] if t.get("demoScenario")}
+    sections, nav = [], []
+    for entry in data["cases"]:
+        case = next(c for c in config["useCases"] if c["id"] == entry["id"])
+        cid = esc(case["id"])
+        rows = "".join(f'<li><label class="uc-task"><input type="checkbox"{" checked" if t["completed"] else ""}>'
+                       f'<span class="uc-box" aria-hidden="true">{icon("check", "uc-tick", 14)}</span>'
+                       f'<span class="uc-task-title">{esc(t["title"])}</span></label></li>' for t in case["tasks"])
+        steps = "".join(f"<li>{esc(s)}</li>" for s in entry["steps"])
+        used = "".join(f'<li><strong>{esc(features[fid]["name"])}</strong>: {esc(feature_where(features[fid]))}</li>'
+                       for fid in entry["features"])
+        links = []
+        t = templates.get(case["id"])
+        if t:
+            links.append(f'<a href="/templates/{esc(t["id"])}/" data-cta="use-case-template" data-scenario="{cid}">'
+                         f'Template: {esc(t["title"])}</a>')
+            article = next((a for a in articles if t["id"] in a["templates"]), None)
+            if article:
+                links.append(f'<a href="/articles/{esc(article["slug"])}/">Guide: {esc(article["title"])}</a>')
+        url = scenario_url(config, case["id"])
+        if url:
+            links.append(f'<a {link_attrs(url)} data-cta="demo-scenario" data-section="use-case-page" '
+                         f'data-scenario-cta="{cid}">Try this list in the demo</a>')
+        link_html = f'<p class="tool-links">{" · ".join(links)}</p>' if links else ""
+        nav.append(f'<li><a class="chip" href="#uc-{cid}">{esc(case["label"])}</a></li>')
+        sections.append(f"""<li class="uc-card card uc--{esc(case["accent"])}" id="uc-{cid}" data-use-case="{cid}">
+  <p class="uc-label"><span class="uc-icon">{icon(case["icon"], "icon", 22)}</span>{esc(case["label"])}</p>
+  <h2 class="uc-headline" id="uc-{cid}-title">{esc(case["headline"])}</h2>
+  <p class="uc-desc">{esc(entry["problem"])}</p>
+  <div class="uc-list" role="group" aria-label="Example list: {esc(case["listTitle"])}">
+    <p class="uc-list-title">{esc(case["listTitle"])} (example)</p>
+    <ul class="uc-tasks">{rows}</ul>
+  </div>
+  <div class="prose">
+    <h3 class="tool-sub">How to do it in Todelora</h3>
+    <ol>{steps}</ol>
+    <h3 class="tool-sub">Features used</h3>
+    <ul>{used}</ul>
+  </div>
+  {link_html}
+</li>""")
+    review = ('<p class="callout" role="note">This page is <strong>in review</strong> and shown in the test version only, '
+              'until it is approved for publication.</p>' if data["status"] == "review" else "")
+    body = f"""{page_head("Use cases", "One app. Every part of your life.",
+                      "Fourteen everyday plans, each with an example list, the steps in Todelora and the features they use.")}
+    <section class="section section--flush" aria-label="Use cases">
+      <div class="container">
+        {review}
+        <nav aria-label="Use cases on this page"><ul class="chips chips--links">{"".join(nav)}</ul></nav>
+        <ul class="card-grid card-grid--2 use-case-grid">{"".join(sections)}</ul>
+        <div class="prose content-page"><p>The lists are examples we wrote, not customer stories. Todelora is available as test versions
+          for Windows, Android and the Web; Mac and iPhone apps are in development. See
+          <a href="/features/platforms/">what works on each platform</a>, browse all <a href="/templates/">task templates</a>
+          or <a href="/compare/">compare Todelora with other apps</a>.</p></div>
+        <div class="cta-row cta-row--center"><a class="button button--primary" href="/downloads/" data-cta="use-cases-get-app">Get App</a>
+          <a class="button button--secondary" {link_attrs(demo_url(config) or "/demo/")} data-cta="demo" data-section="use-cases-page">Try the demo</a></div>
+      </div>
+    </section>"""
+    return shell(config, assets, year, path="/use-cases/", title="Use cases",
+                 description="Everyday ways to use Todelora: shopping, trips, study, chores, meals, moving and more, with example lists and steps.",
+                 body=body, page="use-cases", trail=[("Home", "/"), ("Use cases", "/use-cases/")])
+
 
 
 def render_demo(config: dict, assets: dict, year: int) -> str:
@@ -2312,9 +2503,15 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         docs = sitegen.load_pages(sitegen.CONTENT / "docs")
         resource_records = resources.load_tools()
         resource_pages = resources.load_pages(resource_records, today)
+        compare_pages = [p for p in resources.load_pages(resource_records, today, COMPARE_DIR, prefix="compare/")
+                         if compare_built(p, environment)]
     except ContentError as error:
         raise ConfigError(str(error)) from None
     check_publisher_prices(resource_records)
+    use_case_pages = load_use_case_pages(config)
+    # Hubs linked from the articles and templates indexes only where they are built (pages in review: dev and local).
+    config["hubs"] = {"compare": bool(compare_pages),
+                      "use-cases": use_case_pages["status"] == "published" or environment != "prod"}
     built_templates = {t["id"] for t in config["templates"]}
     prompt_templates = {p["id"]: p.get("templateId") for p in config["prompts"]}
     for a in articles:
@@ -2354,6 +2551,9 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         routes.append((IDEAS_PATH, render_prompt_library(config, assets, year, articles)))
     routes += render_docs(config, assets, year, docs)
     routes += render_resources(config, assets, year, resource_records, resource_pages)
+    routes += render_compare(config, assets, year, resource_records, compare_pages)
+    if config["hubs"].get("use-cases"):
+        routes.append(("/use-cases/", render_use_cases(config, assets, year, use_case_pages, articles)))
     if environment != "prod":
         routes.append(("/test-information/", render_test_information(config, assets, year)))
     if publish_legal:

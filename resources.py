@@ -186,7 +186,8 @@ def retirement_phrase(fact: dict, today: _dt.date) -> str:
     return f"are scheduled to retire on {us_date(date)}" if today < date else f"retired on {us_date(date)}"
 
 
-def load_pages(records: dict, today: _dt.date, folder: Path | None = None) -> list[dict]:
+def load_pages(records: dict, today: _dt.date, folder: Path | None = None, prefix: str = "") -> list[dict]:
+    """Discovery pages (served at /<slug>/) or, with prefix "compare/", comparison articles (/compare/<slug>/)."""
     folder = folder or PAGES_DIR
     fact = records["facts"]["msTodoRetirement"]
     tokens = {"{{retire}}": retirement_phrase(fact, today),
@@ -224,9 +225,12 @@ def load_pages(records: dict, today: _dt.date, folder: Path | None = None) -> li
         words = len(sitegen.plain(body).split())
         if words < 600:
             raise ContentError(f"{name}: a discovery page needs full content (at least 600 words of text, has {words})")
+        status = meta.get("status", "published")
+        if status not in ("review", "published"):
+            raise ContentError(f"{name}: status must be review or published")
         ids.add(meta["id"])
         slugs.add(meta["slug"])
-        pages.append({**meta, "published": published, "updated": updated, "html": html_body, "headings": headings,
+        pages.append({**meta, "status": status, "path": f"/{prefix}{meta['slug']}/", "published": published, "updated": updated, "html": html_body, "headings": headings,
                       "related": meta.get("related", [])})
     for p in pages:
         for rid in p["related"]:
@@ -398,7 +402,7 @@ def sources(page: dict, records: dict) -> str:
 
 def related(page: dict, pages: list[dict]) -> str:
     by_id = {p["id"]: p for p in pages}
-    lis = "".join(f'<li><a href="/{esc(by_id[r]["slug"])}/">{esc(by_id[r]["navTitle"])}</a>: {esc(by_id[r]["description"])}</li>'
+    lis = "".join(f'<li><a href="{esc(by_id[r]["path"])}">{esc(by_id[r]["navTitle"])}</a>: {esc(by_id[r]["description"])}</li>'
                   for r in page["related"])
     return f'<ul class="related-guides">{lis}</ul>'
 
@@ -436,4 +440,4 @@ def item_list_ld(page: dict, records: dict, site: str) -> dict:
     return {"@context": "https://schema.org", "@type": "ItemList", "name": page["h1"], "itemListOrder": "https://schema.org/ItemListUnordered",
             "numberOfItems": len(tools),
             "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": t["name"],
-                                 "url": f"{site}/{page['slug']}/#tool-{t['id']}"} for i, t in enumerate(tools)]}
+                                 "url": f"{site}{page['path']}#tool-{t['id']}"} for i, t in enumerate(tools)]}
