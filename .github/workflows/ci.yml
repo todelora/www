@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       visual_candidates:
-        description: "Write candidate visual baselines as an artifact for review (never committed automatically)"
+        description: "Write candidate visual baselines for review, uploaded to the ci-evidence prerelease (never committed automatically)"
         type: boolean
         default: false
   workflow_call: {}  # the release workflow runs every check first
@@ -51,14 +51,12 @@ jobs:
         with:
           args: --offline --no-progress --root-dir "${{ github.workspace }}/dist/prod" 'dist/prod/**/*.html' './*.md' './docs/**/*.md'
           fail: true
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: site
-          path: dist
 
   # UI quality gate (AL1-SPEC-0014 §10.2): the full required matrix on the exact commit; evidence is kept even on failure.
   ui-gate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # evidence of a failure goes to the ci-evidence prerelease
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,32 +80,31 @@ jobs:
         run: npx playwright test --project=chromium tests/ui/layout.spec.ts tests/ui/functional.spec.ts tests/ui/a11y.spec.ts
       - name: Functional (Firefox and WebKit)
         run: npx playwright test --project=firefox --project=webkit tests/ui/functional.spec.ts
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: ui-gate-evidence
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 30
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: site-dist
-          path: dist
-          retention-days: 7
+      - name: Keep the evidence of a failure (release ci-evidence, 14 days; GitHub Actions storage is not used)
+        if: failure()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/ci-evidence.sh ui-gate-evidence playwright-report test-results
 
   # Visual comparison against reviewed baselines, in the pinned Playwright container (fixed browser and fonts).
   ui-visual:
     needs: ui-gate
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # evidence of a failure goes to the ci-evidence prerelease
     timeout-minutes: 30
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: site-dist
-          path: dist
+      # The site is built here again (same command as ui-gate) instead of handed over as an artifact.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Python 3.13
+        run: |
+          uv venv --seed --python 3.13 "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Build the site
+        run: python -I build.py --out dist
       - name: Fonts used for the baselines (the container's default sans-serif lacks bold weights)
         run: apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-dejavu-core fonts-liberation2 && fc-match sans-serif:bold
       - run: npm ci
@@ -123,15 +120,12 @@ jobs:
           A1_VISUAL: "1"
           HOME: /root
         run: npx playwright test --project=chromium tests/ui/visual.spec.ts --update-snapshots=all
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: ui-visual-evidence
-          path: |
-            playwright-report/
-            test-results/
-            tests/ui/baselines/
-          retention-days: 30
+      - name: Keep the evidence of a failure, or the candidate baselines (release ci-evidence, 14 days; GitHub Actions storage is not used)
+        if: ${{ failure() || inputs.visual_candidates }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/ci-evidence.sh ui-visual-evidence playwright-report test-results tests/ui/baselines
 
   container:
     runs-on: ubuntu-latest
