@@ -18,6 +18,8 @@ concurrency:
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: write  # ci.yml keeps the evidence of a failed job in the ci-evidence prerelease
 
   semgrep:
     # Static analysis gate (SEC-F-006): a finding stops the release before any image exists.
