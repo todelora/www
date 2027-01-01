@@ -11,7 +11,7 @@ does not keep files without the cloud.
 
 ## In the cloud (paid plans)
 
-With a paid plan and Cloud Sync on, attached files follow the task to your other devices. Each file can be up to
+With a paid plan, attached files sync with the task to your other devices. Each file can be up to
 25 MB. Free accounts and people without an account cannot upload files to the cloud.
 
 ## Safety

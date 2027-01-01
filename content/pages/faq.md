@@ -6,8 +6,8 @@ description: Accounts, offline use, sync, plans, attachments, Plan for me, shari
 ## Do I need an account?
 
 No. On Windows, Android and the Web you can use your tasks and lists without an account. They are stored on the
-device you use. A free account adds shared lists; Personal and Friends & Family add sync between devices and Plan for
-me.
+device you use. A free account adds sync between your devices and shared lists; Personal and Friends & Family add
+files on tasks and Plan for me.
 
 ## Does Todelora work offline?
 
@@ -23,8 +23,9 @@ account the first time; you confirm before an account is created.
 
 ## What does sync do?
 
-With Cloud Sync on, your tasks, lists and tags appear on all your signed-in devices. If two devices change the same
-task while offline, both versions are kept so nothing is lost. Sync is part of the paid plans, which are not available yet.
+Cloud Sync turns on when you sign in with your email: your tasks, lists and tags appear on all your signed-in devices,
+and tasks you made on that device before signing in are added to your account. If two devices change the same task
+while offline, both versions are kept so nothing is lost. Sync is free with every account; without an account it is off.
 
 ## What do the plans cost?
 
@@ -66,18 +67,18 @@ versions on Windows, Android and the Web.
 ## Which devices can I use?
 
 Windows 10 and 11, Android 10 or newer, and any current browser through the Web app. Apps for Mac and iPhone are in
-development. Each device keeps its own tasks unless you sync them with a paid plan.
+development. Without an account each device keeps its own tasks; sign in to sync them for free.
 
 ## What about privacy?
 
-The apps contain no ads. Your tasks stay on your device unless you turn on sync, share a list or send a request to
+The apps contain no ads. Your tasks stay on your device unless you sign in to sync, share a list or send a request to
 Plan for me. Optional usage statistics in the Web app are off unless you turn them on in Settings. Read the
 [privacy policy](/privacy/) for details.
 
 ## What happens if I cancel?
 
-Everything on your devices stays there and keeps working. Synced data becomes read-only for a while so you can export
-it. Details will be part of the terms when payments open.
+Everything on your devices stays there and keeps working, and sync stays free with your account. Details for the paid
+features will be part of the terms when payments open.
 
 ## What is the test version?
 

@@ -13,9 +13,10 @@ version, sign-in emails may not be delivered yet; see [about the test version](/
 
 Your device has no connection to the Todelora service. Keep working: changes are kept and sync later.
 
-## Sync says a plan is required
+## Sync is off
 
-Sync needs a paid plan. In the test version, ask for a test plan through [Feedback](/feedback/).
+Cloud Sync works only while you are signed in. Sign in with your email and it turns on by itself; it is free with
+every account.
 
 ## Windows warns before installing
 
@@ -30,4 +31,4 @@ and its checksum is published on the [Downloads](/downloads/) page.
 ## My Web tasks disappeared
 
 Browsers can clear site data when space is low or when you clear your history. Export your tasks regularly, or sign
-in and turn on sync.
+in: your tasks then sync to your account.

@@ -7,7 +7,7 @@ category: home
 tags: [family, shopping, sharing]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-12-05
+updatedAt: 2027-01-01
 author: Todelora
 relatedArticleIds: [a03, a06]
 templateIds: [weekly-groceries, shared-errands]
@@ -42,8 +42,8 @@ same list, one tick for everybody, so nothing is bought twice. For errands that 
 lets you give each task to one person.
 
 Sharing works with a free account for everyone who joins, and it is per list: inviting someone to the shopping list
-shows them that list and nothing else. A Friends & Family plan adds private sync for the people on it, each with their
-own private account; paying for the group does not give anyone access to the others' personal tasks. See
+shows them that list and nothing else. Sync between your own devices is free with an account too. A Friends & Family plan adds
+files on tasks and Plan for me for the people on it, each with their own private account; paying for the group does not give anyone access to the others' personal tasks. See
 [pricing](/pricing/) for details.
 
 ## Templates to start with

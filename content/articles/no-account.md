@@ -7,7 +7,7 @@ category: using-heygenda
 tags: [privacy, offline, accounts]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
+updatedAt: 2027-01-01
 author: Todelora
 relatedArticleIds: [a14, a15]
 templateIds: [todays-priorities]
@@ -31,7 +31,8 @@ the Web app without an account, export your tasks now and then.
 
 ## What you do not get without an account
 
-- **Sync between devices.** Without an account, your phone and your computer each have their own tasks.
+- **Sync between devices.** Without an account, your phone and your computer each have their own tasks. Sync is free
+  once you sign in.
 - **Plan for me,** which uses an online service.
 - **Shared lists,** once they are available.
 - **Cloud copies of attached files.**

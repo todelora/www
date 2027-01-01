@@ -11,7 +11,7 @@ lede: A side-by-side look at two to-do apps for everyday personal tasks, with ev
 primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 toolIds: [todelora, todoist]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and Todoist
@@ -64,7 +64,7 @@ We want you to choose with the full picture, so here is what Todelora does not d
 - Reminders arrive on Windows only while the app is running, and on the Web only while a tab is open; Android delivers
   them normally.
 - Natural-language quick add works only on Windows.
-- Sync between your own devices is part of the planned paid plans, which cannot be bought yet.
+- Sync between your own devices is free with an account, but only in the test versions so far.
 - Far fewer integrations than Todoist: no browser extension, email add-on or watch app.
 
 ## Which one fits you

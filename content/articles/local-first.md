@@ -7,7 +7,7 @@ category: using-heygenda
 tags: [local-first, sync, privacy]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
+updatedAt: 2027-01-01
 author: Todelora
 relatedArticleIds: [a13, a15]
 templateIds: [todays-priorities]
@@ -22,7 +22,7 @@ in step.
 - **It always works.** No connection, no problem: on a plane, in a basement, on a bad network. Saving never waits for
   a server.
 - **It is fast.** Everything happens on your device.
-- **It is private by default.** Nothing leaves your device unless you choose sync.
+- **It is private by default.** Nothing leaves your device unless you sign in to sync.
 - **You keep your data** even if you stop paying or the service changes.
 
 ## Why cloud
@@ -34,18 +34,20 @@ in step.
 ## How Todelora combines them
 
 Todelora is local-first on every platform. Your tasks are always on your device and every change is saved there
-first. If you sign in and turn on Cloud Sync, changes are sent to the Todelora service in the background and other
-devices catch up.
+first. When you sign in with your email, Cloud Sync turns on by itself: the tasks already on your device are added to
+your account, changes are sent to the Todelora service in the background and other devices catch up. Without an
+account, nothing is synced.
 
 If two devices change the same task while offline, Todelora does not quietly pick one: it keeps both, and you choose.
 If the service is unavailable, you keep working and nothing is lost.
 
 ## What it costs
 
-Local use is free. Sync is part of the paid plans, planned at €5 a month or €30 a year for one person and €10 a month or €60 a year for a group of
-five. Payments are not open yet.
+Local use is free, and so is sync: a free account keeps your tasks in step on all your devices. Paid plans add files
+on tasks and Plan for me, planned at €5 a month or €30 a year for one person and €10 a month or €60 a year for a group
+of five. Payments are not open yet.
 
 ## Choosing
 
-If you use one device, local is enough. If you use two or more, or want a copy kept safely elsewhere, sync is worth
-it. Either way, you can change your mind later.
+If you use one device, local is enough. If you use two or more, or want a copy kept safely elsewhere, sign in and
+sync. Either way, you can change your mind later.

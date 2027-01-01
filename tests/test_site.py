@@ -411,12 +411,21 @@ class Pricing(unittest.TestCase):
         self.assertNotRegex(self.pricing, r"\b\d+ ?GB\b", "no storage quota is promised before it is approved")
         self.assertNotRegex(self.pricing, r"(?i)buy now|checkout|subscribe now")
 
-    def test_free_tiers_have_no_cloud_files_or_sync(self):
+    def test_free_tiers_have_no_cloud_files_and_sync_needs_an_account(self):
         rows = {r["id"]: r["cells"] for r in self.cfg["entitlements"]["rows"]}
         self.assertEqual(rows["cloud-files"][1][0], "no")  # T18: a Free account cannot add files to tasks
-        self.assertEqual([c[0] for c in rows["sync"][:2]], ["no", "no"])
+        self.assertEqual([c[0] for c in rows["sync"]], ["no", "yes", "yes", "yes"])  # D-047: sync free with an account
+        self.assertTrue(any("Cloud Sync" in item for item in self.cfg["plans"][1]["includes"]))
         bad = copy.deepcopy(self.cfg)
-        bad["plans"][1]["includes"] = bad["plans"][1]["includes"] + ["Sync between your devices"]
+        bad["plans"][0]["includes"] = bad["plans"][0]["includes"] + ["Sync between your devices"]
+        with self.assertRaises(build.ConfigError):
+            build.validate_plans(bad)
+        bad = copy.deepcopy(self.cfg)
+        bad["plans"][1]["includes"] = bad["plans"][1]["includes"] + ["Files in the cloud"]
+        with self.assertRaises(build.ConfigError):
+            build.validate_plans(bad)
+        bad = copy.deepcopy(self.cfg)
+        next(r for r in bad["entitlements"]["rows"] if r["id"] == "sync")["cells"][1] = ["no", "No"]
         with self.assertRaises(build.ConfigError):
             build.validate_plans(bad)
         bad = copy.deepcopy(self.cfg)

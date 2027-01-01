@@ -5,7 +5,8 @@
     "planning": "heygenda-backend internal/planning/store.go default allowances (provisional; admin-adjustable)",
     "sharing": "heygenda-backend internal/sharedlists @ 383c1f0; clients: windows 7906524, android 7b1b70a, web 8369b34",
     "attachments": "todo.attachments entitlement (Personal, Friends & Family); web 768832a gates Free accounts",
-    "checked": "2026-12-14",
+    "cloud-sync": "Cloud Sync is free for every registered account and turns on at email sign-in (owner decision 2027-01-01, D-047)",
+    "checked": "2027-01-01",
     "presentation": "AL1-SPEC-0028 V11: customer benefits only; no provisional amounts or purchase-status rows. Free task allowance (D-034, 10,000 hosted tasks) is not shown until the backend enforces it."
   },
   "plans": [
@@ -87,11 +88,11 @@
       "cells": [
         [
           "no",
-          "No"
+          "With a free account"
         ],
         [
-          "no",
-          "No"
+          "yes",
+          "Yes"
         ],
         [
           "yes",

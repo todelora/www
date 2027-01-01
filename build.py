@@ -85,7 +85,9 @@ PLAN_PRICES = {"unregistered": "€0", "free": "€0", **{p: _cents(CATALOG["pla
 PLAN_MONTHLY = {p: _cents(CATALOG["plans"][p]["month"]) for p in PAID_PLAN_IDS}
 # Payments are deferred (D-006): while the catalog says checkout is unavailable, every paid plan says so.
 NOT_FOR_SALE = re.compile(r"nothing can be bought|payments are not open", re.I)
-PAID_ONLY_WORDS = re.compile(r"\b(sync|cloud files?|files? in the cloud|cloud storage)\b", re.I)
+# Cloud Sync is free with an account (D-047, 2027-01-01); files in the cloud stay paid, and nothing syncs without one.
+CLOUD_FILE_WORDS = re.compile(r"\b(cloud files?|files? in the cloud|cloud storage|files on tasks, synced)\b", re.I)
+SYNC_WORDS = re.compile(r"\bsync", re.I)
 PLATFORM_IDS = ("windows", "macos", "android", "ios", "tablet", "web")
 ENVIRONMENTS = ("dev", "prod")
 # Mail and Contacts exist only in the Windows app; no other platform may claim them (spec v1.1 section 9).
@@ -448,7 +450,7 @@ def validate(config: dict) -> None:
 
 def validate_plans(config: dict) -> None:
     """Readiness spec §8: exactly the four consumer plans at the approved planned prices, no Enterprise, no free
-    sync or cloud files, no checkout: every plan action is a real, available destination."""
+    cloud files, no sync without an account, no checkout: every plan action is a real, available destination."""
     plans = config["plans"]
     if [p.get("id") for p in plans] != list(PLAN_IDS):
         raise ConfigError(f"plans must be exactly {list(PLAN_IDS)} in this order (no Enterprise on the public site)")
@@ -476,8 +478,10 @@ def validate_plans(config: dict) -> None:
             raise ConfigError(f"plan {plan['id']!r}: future paid plans have no button; available plans have one (V10)")
         if plan["id"] not in PAID_PLAN_IDS:
             for item in plan["includes"]:
-                if PAID_ONLY_WORDS.search(item):
-                    raise ConfigError(f"plan {plan['id']!r} must not include sync or cloud files: {item!r}")
+                if CLOUD_FILE_WORDS.search(item):
+                    raise ConfigError(f"plan {plan['id']!r} must not include cloud files: {item!r}")
+                if plan["id"] == "unregistered" and SYNC_WORDS.search(item):
+                    raise ConfigError(f"plan 'unregistered' must not include sync: {item!r}")
         if re.search(r"enterprise|business|team", json.dumps(plan), re.I):
             raise ConfigError(f"plan {plan['id']!r}: no business or team positioning")
     ent = config["entitlements"]
@@ -493,6 +497,9 @@ def validate_plans(config: dict) -> None:
     # Free accounts never get files on tasks; without an account they stay on the device (shared lists spec §3.9).
     if rows.get("cloud-files", [[""]] * 4)[1][0] != "no" or rows["cloud-files"][0][0] not in ("no", "partial"):
         raise ConfigError("entitlements: no files on tasks for Free, device-only at most without an account (T18)")
+    # Cloud Sync is free for every account and needs one (D-047).
+    if [cell[0] for cell in rows.get("sync", [])] != ["no", "yes", "yes", "yes"]:
+        raise ConfigError("entitlements: sync needs an account and is included from the free account on (D-047)")
     if [cell[1] for cell in rows.get("price", [])] != [price_pair_text(p) for p in PLAN_IDS]:
         raise ConfigError("entitlements: the price row must match the approved prices")
     if "intro" in rows:
@@ -721,9 +728,9 @@ BENEFITS = (
     ("offline", "No account needed",
      "Start right away on Windows, Android or the Web. Your tasks are saved on the device you use and the apps work offline."),
     ("shield", "Private by design",
-     "No ads. Your tasks leave your device only when you turn on sync or ask Plan for me for a suggestion."),
-    ("sync", "Sync when you want it",
-     "Sign in with an email code. With Personal or Friends & Family, your tasks follow you to every device."),
+     "No ads. Your tasks leave your device only when you sign in to sync or ask Plan for me for a suggestion."),
+    ("sync", "Free sync when you sign in",
+     "Sign in with an email code and Cloud Sync turns on: your tasks follow you to every device, at no cost."),
 )
 
 
@@ -1456,7 +1463,7 @@ def render_downloads(config: dict, assets: dict, year: int) -> str:
           {platforms_html(config)}
         </ul>
         {planned}
-        <p class="fine-print">{icon("lock", "icon icon--sm", 18)} Each device keeps its own tasks. Sync between devices is part of the paid plans.</p>
+        <p class="fine-print">{icon("lock", "icon icon--sm", 18)} Without an account, each device keeps its own tasks. Sign in with a free account to sync them.</p>
       </div>
     </section>"""
     return shell(config, assets, year, path="/downloads/", title="Download Todelora for Windows and Android",
@@ -1568,7 +1575,7 @@ def render_features(config: dict, assets: dict, year: int, more: dict[str, str] 
         <h2 id="later-title" class="section-title">Coming later — not available yet</h2>
         <p class="section-intro">Planned for the paid plans Personal and Friends &amp; Family, which cannot be bought yet.</p>
         <ul class="tiles">
-          <li class="tile card">{icon("sync", "icon", 24)}<div><h3>Private sync and backup</h3><p>The same tasks on all your devices, backed up.</p></div></li>
+          <li class="tile card">{icon("mail", "icon", 24)}<div><h3>Mail archive</h3><p>Keep copies of the email you choose, in the Windows app.</p></div></li>
           <li class="tile card">{icon("box", "icon", 24)}<div><h3>Files on tasks, synced</h3><p>Attachments that follow your tasks to every device.</p></div></li>
           <li class="tile card">{icon("sparkles", "icon", 24)}<div><h3>Plan for me</h3><p>Describe a goal and get a list to edit before you save it.</p></div></li>
           <li class="tile card">{icon("users", "icon", 24)}<div><h3>Five private accounts</h3><p>Friends &amp; Family covers five people, each with their own private tasks.</p></div></li>
@@ -1633,12 +1640,11 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
           Paying for Friends &amp; Family will never give anyone access to another member's own tasks.</p>
         <h2 class="subhead">Without an account or with a free one?</h2>
         <p class="prose-p">Without an account, Todelora keeps your tasks on the device you use; nothing is sent anywhere.
-          A free account (sign in with an email code, no password) adds shared lists with family and friends. Your own
-          tasks still stay on each device.</p>
+          A free account (sign in with an email code, no password) adds Cloud Sync and backup between your devices, and
+          shared lists with family and friends. Cloud Sync turns on when you sign in.</p>
         <h2 class="subhead">When paid plans open</h2>
         <p class="prose-p">Everything on your devices stays there and keeps working whatever your plan. The terms for
-          paid plans, including what happens to synced data when a plan ends, will be published before anything can be
-          bought. See the <a href="/faq/">FAQ</a>.</p>
+          paid plans will be published before anything can be bought. See the <a href="/faq/">FAQ</a>.</p>
       </div>
     </section>"""
     return shell(config, assets, year, path="/pricing/", title="Plans and pricing",
@@ -2366,8 +2372,8 @@ def render_test_information(config: dict, assets: dict, year: int) -> str:
       <h2 id="test-data">Use test data</h2>
       <p>Features and stored data may change. Do not store sensitive information.</p>
       <h2 id="no-charges">No payments</h2>
-      <p>Nothing can be bought and nothing is charged. Sync and other paid features work with a time-limited test plan;
-      ask for one through <a href="/feedback/">Feedback</a>.</p>
+      <p>Nothing can be bought and nothing is charged. Cloud Sync is free with any account. Files on tasks, Plan for me
+      and other paid features work with a time-limited test plan; ask for one through <a href="/feedback/">Feedback</a>.</p>
       <h2 id="sign-in-emails">Sign-in emails</h2>
       <p>Sign-in codes in the test version may not reach real mailboxes yet. If no code arrives, mention it in your
       feedback.</p>
