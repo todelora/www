@@ -7,7 +7,7 @@ category: using-heygenda
 tags: [choosing, privacy, pricing]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-12-05
+updatedAt: 2027-01-01
 author: Todelora
 relatedArticleIds: [a13, a14]
 templateIds: [todays-priorities]
@@ -29,7 +29,7 @@ everything is only on a server, your tasks are only as safe and private as that 
 
 ## Do you need an account?
 
-Some apps require one before you can start. Others, like Todelora, let you start without one and add an account only
+Some apps require one before you can start. Others, like Todelora, let you start without one and add a free account only
 for sync.
 
 ## Can you get your data out?

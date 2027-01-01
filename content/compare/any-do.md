@@ -11,7 +11,7 @@ lede: Two to-do apps with a family plan, compared field by field, with Any.do's 
 primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 toolIds: [todelora, anydo]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and Any.do
@@ -57,8 +57,8 @@ has apps for phones, computers and watches and a Web app.
 - Test versions only. Mac and iPhone apps are in development; there is no watch app.
 - No WhatsApp or location reminders. Reminders arrive on Windows only while the app is running and on the Web only
   while a tab is open.
-- Sync between your own devices and the Friends & Family plan are planned and cannot be bought yet; Any.do's Family
-  plan is available today.
+- The Friends & Family plan is planned and cannot be bought yet; Any.do's Family plan is available today. Sync
+  between your own devices is free with a Todelora account, in the test versions.
 - Shared lists are in Todelora's test versions only.
 - No importer from other apps.
 

@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/todelora/www/actions/workflows/ci.yml/badge.svg)](https://github.com/todelora/www/actions/workflows/ci.yml)
 
-The public website for **todelora.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; paid plans add sync, files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Todelora design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [todelora/infra](https://github.com/todelora/infra) deploys it on its own landing server per environment (todelora.dev, todelora.com) behind Cloudflare.
+The public website for **todelora.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; a free account adds sync and shared lists; paid plans add files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Todelora design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [todelora/infra](https://github.com/todelora/infra) deploys it on its own landing server per environment (todelora.dev, todelora.com) behind Cloudflare.
 
 | Mobile (375 px) | Desktop (1440 px) |
 | --- | --- |
@@ -94,7 +94,7 @@ The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod
 
 ### Content rules (enforced by the build and the tests)
 
-- The free plan lists To-do, Mail, Calendar, Notes, and Contacts. Cloud sync and Archive appear only in paid plans, and paid plans never list the core apps.
+- The free plan lists To-do, Mail, Calendar, Notes, and Contacts, and the free account includes Cloud Sync (D-047). Files on tasks and Archive appear only in paid plans, and paid plans never list the core apps.
 - Four plans: Free, Personal, Friends & Family, Enterprise. Paid plans stay disabled until their prices are approved and billing exists.
 - Only Windows may list Mail and Contacts; the note under the plans says so.
 - A plan CTA is a link only when `enabled` with a valid `ctaUrl`; otherwise it renders as a disabled button with a note. A paid `priceLabel` may not contain a number until the plan is enabled.

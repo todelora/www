@@ -11,7 +11,7 @@ lede: Two to-do apps for everyday lists and plans, compared field by field with 
 primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 toolIds: [todelora, ticktick]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and TickTick
@@ -60,7 +60,7 @@ reminders.
 - Reminders arrive on Windows only while the app is running and on the Web only while a tab is open.
 - Natural-language quick add works only on Windows; TickTick lists it on its free plan.
 - No importer from other apps.
-- Sync between your own devices is part of the planned paid plans, which cannot be bought yet.
+- Sync between your own devices is free with an account, but only in the test versions so far.
 
 ## Which one fits you
 

@@ -11,7 +11,7 @@ lede: A simple to-do list built into your Google Account, next to a to-do app th
 primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 toolIds: [todelora, google-tasks]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and Google Tasks
@@ -54,8 +54,10 @@ no price for it. If you already plan your day in Gmail and Google Calendar, that
 
 - Test versions only. Mac and iPhone apps are in development.
 - No Gmail or Google Calendar integration: tasks do not appear in your Google Calendar.
-- Sync between your own devices is part of the planned paid plans (Personal, planned at €30 a year or €5 a month),
-  which cannot be bought yet. Google Tasks syncs with your Google Account, with no price shown.
+- Sync between your own devices is free with a Todelora account, but only in the test versions so far. Google Tasks
+  syncs with your Google Account, with no price shown.
+- Files on tasks and Plan for me are part of the planned paid plans (Personal, planned at €30 a year or €5 a month),
+  which cannot be bought yet.
 - Reminders arrive on Windows only while the app is running and on the Web only while a tab is open.
 - No importer from Google Tasks or other apps.
 

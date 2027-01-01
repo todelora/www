@@ -37,10 +37,10 @@ yesterday's plan never piles up. **Planned** shows everything with a date, and *
 ## 5. Optional: sign in and sync
 
 To use your tasks on several devices, sign in with your email address. There is no password: Todelora sends you a
-six-digit code. Then turn on Cloud Sync. Your existing tasks are kept and merged, never replaced.
+six-digit code. Cloud Sync turns on by itself, and the tasks already on your device are added to your account:
+kept and merged, never replaced.
 
-Sync is part of the paid plans. In the test version there is no payment yet; ask for a test plan through
-[Feedback](/feedback/).
+Sync is free with every account. Without an account, your tasks stay on the device you use.
 
 ## Next steps
 

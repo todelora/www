@@ -115,16 +115,16 @@
       "name": "Free account",
       "price": "€0",
       "period": "",
-      "summary": "A free account for sharing lists.",
+      "summary": "A free account for sync and shared lists.",
       "includes": [
         "Everything without an account",
         "Sign in with an email code, no password",
+        "Cloud Sync and backup between your devices",
         "Shared lists, assignments and progress"
       ],
       "ctaKind": "sign-in",
-      "for": "People who want to share lists with family and friends.",
+      "for": "People who want their tasks on every device and lists to share with family and friends.",
       "excludes": [
-        "No sync between your own devices",
         "No files on tasks",
         "No Plan for me"
       ],
@@ -136,16 +136,15 @@
       "price": "€30",
       "period": "per year",
       "monthlyPrice": "€5",
-      "summary": "Your tasks on all your devices.",
+      "summary": "Files on tasks and Plan for me, for one person.",
       "includes": [
         "Everything in Free",
-        "Sync and backup between your devices",
         "Files on tasks, synced",
         "Plan for me (monthly allowance)",
         "Mail archive in the Windows app"
       ],
       "ctaKind": "none",
-      "for": "One person who wants the same tasks on every device.",
+      "for": "One person who wants files on tasks and Plan for me on every device.",
       "excludes": [
         "Covers one person"
       ],
