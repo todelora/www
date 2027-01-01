@@ -7,7 +7,7 @@ plus component lines that stand alone in a paragraph:
     @retirement-facts      Microsoft's announcement, as recorded in facts.msTodoRetirement, with its source
     @comparison            table of the page's tools (columns from the page's front matter)
     @profiles              one profile per tool of the page, with strengths, limitations and sources
-    @heygenda              the publisher's own product, clearly labelled
+    @todelora              the publisher's own product, clearly labelled
     @excluded              candidates considered for this page and why they are not listed
     @cta <placement>       calls to action (demo, downloads, pricing)
     @related               links to the other discovery pages
@@ -407,7 +407,7 @@ def related(page: dict, pages: list[dict]) -> str:
     return f'<ul class="related-guides">{lis}</ul>'
 
 
-def render_body(page: dict, records: dict, pages: list[dict], heygenda_html: str, cta_html) -> str:
+def render_body(page: dict, records: dict, pages: list[dict], own_html: str, cta_html) -> str:
     """Replace the component paragraphs; anything unknown fails the build."""
     def component(m: re.Match) -> str:
         name, arg = m[1], (m[2] or "").strip()
@@ -415,8 +415,8 @@ def render_body(page: dict, records: dict, pages: list[dict], heygenda_html: str
             return comparison(page, records)
         if name == "profiles":
             return profiles(page, records)
-        if name == "heygenda":
-            return heygenda_html
+        if name == "todelora":
+            return own_html
         if name == "retirement-facts":
             return retirement_facts(records)
         if name == "excluded":

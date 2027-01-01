@@ -61,7 +61,7 @@ class Records(unittest.TestCase):
 
     def test_hey_genda_is_disclosed_and_not_open_source(self):
         own = [t for t in RECORDS["tools"].values() if t.get("publisher")]
-        self.assertEqual([t["id"] for t in own], ["heygenda"])
+        self.assertEqual([t["id"] for t in own], ["todelora"])
         self.assertIn("publisher of this site", own[0]["disclosure"])
         self.assertIn("Not open source", own[0]["license"])
         self.assertIn("Import from Microsoft To Do: not available", own[0]["importExport"])
@@ -304,7 +304,7 @@ class CompareAndUseCases(unittest.TestCase):
             self.assertIn("Todelora's limitations", text, path)
             self.assertIn("Test versions only", text, path)
             self.assertIn(f'id="tool-{tool["id"]}"', html, path)
-            self.assertIn('id="tool-heygenda"', html, path)
+            self.assertIn('id="tool-todelora"', html, path)
             for source in tool["sources"]:
                 self.assertIn(f'href="{source}"', html, path)
             self.assertIn("checked 31 December 2026", text, path)

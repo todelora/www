@@ -12,7 +12,7 @@ primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
 updatedAt: 2026-12-31
-toolIds: [heygenda, ticktick]
+toolIds: [todelora, ticktick]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and TickTick
 related: [compare-todoist, compare-google-tasks, compare-anydo]
@@ -84,7 +84,7 @@ before you move everything. Todelora has no importer yet, so lists are added by 
 
 ## Todelora in detail
 
-@heygenda
+@todelora
 
 ## Other comparisons
 

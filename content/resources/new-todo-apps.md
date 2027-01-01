@@ -11,7 +11,7 @@ primaryCta: See the comparison
 primaryAnchor: the-apps-side-by-side
 publishedAt: 2026-12-05
 updatedAt: 2026-12-05
-toolIds: [heygenda, soonlane, donetick]
+toolIds: [todelora, soonlane, donetick]
 columns: [release, platforms, account, free, paid]
 comparisonCaption: New and emerging to-do apps
 related: [best-todo-apps, microsoft-to-do-alternatives, open-source-todo-apps]
@@ -43,7 +43,7 @@ page with guesses.
 
 Todelora is our own app; it is described with the same fields as the others and labelled as ours.
 
-@heygenda
+@todelora
 
 @profiles
 
