@@ -12,7 +12,7 @@ primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
 updatedAt: 2026-12-31
-toolIds: [heygenda, todoist]
+toolIds: [todelora, todoist]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and Todoist
 related: [compare-ticktick, compare-google-tasks, compare-anydo]
@@ -82,7 +82,7 @@ We want you to choose with the full picture, so here is what Todelora does not d
 
 ## Todelora in detail
 
-@heygenda
+@todelora
 
 ## Other comparisons
 

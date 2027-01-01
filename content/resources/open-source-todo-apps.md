@@ -81,7 +81,7 @@ Microsoft To Do? See our [Microsoft To Do alternatives](/microsoft-to-do-alterna
 Todelora, our own app, is not open source. It is an alternative for people who want local, offline use without
 maintaining any infrastructure: it works without an account on your device, and a free account adds shared lists.
 
-@heygenda
+@todelora
 
 ## Questions and answers
 

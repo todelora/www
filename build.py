@@ -2066,14 +2066,14 @@ def resource_cta(config: dict, page_id: str, placement: str) -> str:
             f'<a class="button button--secondary" href="/pricing/" data-cta="pricing" {attrs}>Plans &amp; pricing</a></p></div>')
 
 
-def resource_heygenda(config: dict, records: dict, page: dict) -> str:
+def resource_own_product(config: dict, records: dict, page: dict) -> str:
     """The publisher's own product, with real screenshots and the same fields as every other tool."""
-    t = records["tools"]["heygenda"]
+    t = records["tools"]["todelora"]
     shot = ""
     if "web-myday" in config["screenshots"]:
         shot = (f'<figure class="resource-shot">{shot_pair(config, "web-myday", SHOT_SIZES["web"])}'
                 '<figcaption>The Todelora Web app (test version), My Day.</figcaption></figure>')
-    return resources.profile(t, page) + shot + resource_cta(config, page["id"], "heygenda")
+    return resources.profile(t, page) + shot + resource_cta(config, page["id"], "todelora")
 
 
 def render_resources(config: dict, assets: dict, year: int, records: dict, pages: list[dict],
@@ -2081,7 +2081,7 @@ def render_resources(config: dict, assets: dict, year: int, records: dict, pages
     out = []
     for page in pages:
         path = page["path"]
-        body_html = resources.render_body(page, records, pages, resource_heygenda(config, records, page),
+        body_html = resources.render_body(page, records, pages, resource_own_product(config, records, page),
                                           lambda placement, pid=page["id"]: resource_cta(config, pid, placement))
         updated = (f' · Updated <time datetime="{page["updated"].isoformat()}">{human_date(page["updated"])}</time>'
                    if page["updated"] != page["published"] else "")

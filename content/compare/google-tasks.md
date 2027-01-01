@@ -12,7 +12,7 @@ primaryCta: See the comparison
 primaryAnchor: side-by-side
 publishedAt: 2026-12-31
 updatedAt: 2026-12-31
-toolIds: [heygenda, google-tasks]
+toolIds: [todelora, google-tasks]
 columns: [platforms, account, free, paid, offline, sync]
 comparisonCaption: Todelora and Google Tasks
 related: [compare-todoist, compare-ticktick, compare-anydo]
@@ -81,7 +81,7 @@ hand or from one of our [task templates](/templates/).
 
 ## Todelora in detail
 
-@heygenda
+@todelora
 
 ## Other comparisons
 

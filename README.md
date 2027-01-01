@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/todelora/www/actions/workflows/ci.yml/badge.svg)](https://github.com/todelora/www/actions/workflows/ci.yml)
 
-The public website for **todelora.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; paid plans add sync, files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Todelora design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [heygenda-infra](https://github.com/todelora/infra) deploys it on its own landing server per environment (todelora.dev, todelora.com) behind Cloudflare.
+The public website for **todelora.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; paid plans add sync, files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Todelora design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [todelora/infra](https://github.com/todelora/infra) deploys it on its own landing server per environment (todelora.dev, todelora.com) behind Cloudflare.
 
 | Mobile (375 px) | Desktop (1440 px) |
 | --- | --- |
@@ -71,7 +71,7 @@ Agent rules: `AGENTS.md`.
 | `build.py` | Validates the config, renders the page, writes `robots.txt`, `sitemap.xml`, and `404.html`. |
 | `tests/` | `unittest` suite: plan and platform rules, links, section order, images, consent banner and Consent Mode defaults, no other third-party requests. |
 | `nginx/` | Server config template (variant chosen by `HEYGENDA_ENVIRONMENT`), port 8080, `/healthz`, security headers, a CSP per variant (Google's hosts only in prod), dev `X-Robots-Tag`, caching, start-up check. |
-| `Dockerfile`, `compose.yaml` | Python build stage (both variants) → `nginxinc/nginx-unprivileged:stable-alpine` (pinned by digest); the Compose file heygenda-infra deploys. |
+| `Dockerfile`, `compose.yaml` | Python build stage (both variants) → `nginxinc/nginx-unprivileged:stable-alpine` (pinned by digest); the Compose file todelora/infra deploys. |
 | `docs/` | [Feature map](docs/FEATURE-MAP.md) (every page feature with its file and test), [launch checklist and verification results](docs/LAUNCH.md), screenshots. |
 
 ## Configuration
@@ -153,24 +153,24 @@ release with the owner's word, D-024):
 
 ## Deployment
 
-This repository holds no deployment credentials. Every merge to `main` runs [`release`](.github/workflows/release.yml): the checks, then one image tagged with the commit (both variants), with SBOM and provenance, scanned, signed by digest, and handed to heygenda-infra, which verifies it and deploys **dev**. **prod** gets exactly that digest after approval in heygenda-infra (`promote.yml`). The deployed Compose file is [`compose.yaml`](compose.yaml) (read-only container, `127.0.0.1:8080`, the edge connector in front).
+This repository holds no deployment credentials. Every merge to `main` runs [`release`](.github/workflows/release.yml): the checks, then one image tagged with the commit (both variants), with SBOM and provenance, scanned, signed by digest, and handed to todelora/infra, which verifies it and deploys **dev**. **prod** gets exactly that digest after approval in todelora/infra (`promote.yml`). The deployed Compose file is [`compose.yaml`](compose.yaml) (read-only container, `127.0.0.1:8080`, the edge connector in front).
 
-Roll back: heygenda-infra `scripts/rollback/rollback.py <env> www`, reviewed and (prod) approved like any release.
+Roll back: todelora/infra `scripts/rollback/rollback.py <env> www`, reviewed and (prod) approved like any release.
 
-The landing no longer deploys through shared-landing (spec v1.1 §5.2); the cleanup there follows the cutover (heygenda-infra `docs/operations/shared-landing-migration.md`).
+The landing no longer deploys through shared-landing (spec v1.1 §5.2); the cleanup there follows the cutover (todelora/infra `docs/operations/shared-landing-migration.md`).
 
 ## CI
 
 | Workflow | When | What |
 | --- | --- | --- |
 | [`ci`](.github/workflows/ci.yml) | push to `main`, pull requests | Tests, build of both variants, html-validate, offline link check, Docker build plus a read-only container smoke test of both variants (health, 404, headers, noindex in dev, caching, non-root, refuses a missing environment), gitleaks. |
-| [`release`](.github/workflows/release.yml) | push to `main` | Runs `ci`, then builds, scans, signs and attests the image and asks heygenda-infra to record it for dev. |
+| [`release`](.github/workflows/release.yml) | push to `main` | Runs `ci`, then builds, scans, signs and attests the image and asks todelora/infra to record it for dev. |
 
 All third-party actions are pinned to commit SHAs. Repository settings: the `dev` environment with variables `RELEASE_APP_ID`, `INFRA_REPOSITORY_OWNER` and secret `RELEASE_APP_PRIVATE_KEY`.
 
 ## Related repositories
 
-[heygenda-infra](https://github.com/todelora/infra) (hosting and releases) · [heygenda-windows](https://github.com/todelora/windows) · [heygenda-backend](https://github.com/todelora/backend) · [heygenda-android](https://github.com/todelora/android) · [heygenda-ios](https://github.com/todelora/heygenda-ios) · [heygenda-macos](https://github.com/todelora/heygenda-macos)
+[todelora/infra](https://github.com/todelora/infra) (hosting and releases) · [todelora/windows](https://github.com/todelora/windows) · [todelora/backend](https://github.com/todelora/backend) · [todelora/android](https://github.com/todelora/android) · [todelora/ios](https://github.com/todelora/ios) · [todelora/macos](https://github.com/todelora/macos)
 
 ## License
 

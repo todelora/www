@@ -11,7 +11,7 @@ primaryCta: Explore alternatives
 primaryAnchor: compare-the-alternatives
 publishedAt: 2026-12-05
 updatedAt: 2026-12-05
-toolIds: [heygenda, todoist, ticktick, anydo, google-tasks, apple-reminders, super-productivity, vikunja]
+toolIds: [todelora, todoist, ticktick, anydo, google-tasks, apple-reminders, super-productivity, vikunja]
 columns: [platforms, account, free, paid, offline]
 comparisonCaption: Microsoft To Do alternatives for personal users
 related: [best-todo-apps, new-todo-apps, open-source-todo-apps]
@@ -105,7 +105,7 @@ the Windows app understands phrases like "every month on the 1st".
 
 ## Todelora, our own app
 
-@heygenda
+@todelora
 
 ## Questions and answers
 

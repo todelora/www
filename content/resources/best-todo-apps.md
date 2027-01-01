@@ -82,7 +82,7 @@ page before you subscribe.
 Todelora is not one of the five; it is our own app and it is still in test versions. We describe it with the same
 fields as the others so you can compare honestly.
 
-@heygenda
+@todelora
 
 ## Questions and answers
 
