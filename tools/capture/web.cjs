@@ -46,8 +46,18 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   async function addTask(task, inMyDay) {
     // One second per task keeps the creation order (and so the sort order) the same in every run.
     await page.clock.setFixedTime(new Date(TODAY.getTime() + 1000 * ++tick));
-    await page.getByLabel("Add a task").fill(task.title);
-    await page.getByLabel("Add a task").press("Enter");
+    const input = page.getByLabel("Add a task");
+    await input.fill(task.title);
+    await expect(input).toHaveValue(task.title);
+    // Quick add reads dates, repeats and a trailing "!" from the line (todelora/web BL-030) and then offers
+    // "Keep as typed": "Plan the weekend" and "Call Anna about Saturday" must keep their full titles, as the
+    // dataset's dates and flags are set in the details below (the same answer as the Web app's UI-gate seeding).
+    const keep = page.getByRole("button", { name: "Keep as typed", exact: true });
+    if (await keep.isVisible()) {
+      await keep.click();
+      await expect(keep).toBeHidden();
+    }
+    await input.press("Enter");
     await expect(rowOf(task.title)).toBeVisible();
     const needsDetails = task.due !== undefined || task.steps || task.repeat || (inMyDay && task.list);
     if (needsDetails) {
